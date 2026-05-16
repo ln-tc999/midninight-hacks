@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+// PrivateOTC - Minimal working version
+pragma language_version 0.23;
+import CompactStandardLibrary;
+
+// State machine: 0=idle, 1=directIntent, 2=rfqOpen, 3=rfqFinalized
+export ledger round: Counter;
+export ledger currentState: Uint<8>;
+export ledger maker: Bytes<20>;
+export ledger sellToken: Bytes<20>;
+export ledger buyToken: Bytes<20>;
+export ledger sellCommit: Bytes<32>;
+export ledger minCommit: Bytes<32>;
+export ledger deadline: Uint<64>;
+
+// Witness functions - implemented in TypeScript
+witness createCommitment(amount: Uint<64>, secret: Bytes<32>): Bytes<32>;
+
+// Create a direct intent (maker offers sellAmount for minBuyAmount)
+export circuit createDirectIntent(
+  _maker: Bytes<20>,
+  _sellToken: Bytes<20>,
+  _buyToken: Bytes<20>,
+  sellAmount: Uint<64>,
+  minBuyAmount: Uint<64>,
+  secret: Bytes<32>,
+  _deadline: Uint<64>
+): [] {
+  // Compute commitments via witness
+  maker = disclose(_maker);
+  sellToken = disclose(_sellToken);
+  buyToken = disclose(_buyToken);
+  sellCommit = disclose(createCommitment(sellAmount, secret));
+  minCommit = disclose(createCommitment(minBuyAmount, secret));
+  deadline = disclose(_deadline);
+  currentState = 1;
+  round.increment(1);
+}
+
+// View functions
+export circuit getState(): Uint<8> {
+  return currentState;
+}
+
+export circuit getMaker(): Bytes<20> {
+  return maker;
+}
+
+export circuit getSellCommit(): Bytes<32> {
+  return sellCommit;
+}
+
+export circuit getMinCommit(): Bytes<32> {
+  return minCommit;
+}
+
+// Cancel intent (reset to idle)
+export circuit cancelIntent(): [] {
+  currentState = 0;
+  round.increment(1);
+}

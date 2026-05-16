@@ -1,0 +1,15 @@
+{
+  "name": "contracts-midnight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PrivateOTC Confidential smart contracts on Midnight - ZK-based",
+  "scripts": {
+    "build": "compact compile src/PrivateOTC.cmt ./out",
+    "test": "node test/test-circuit.mjs",
+    "deploy:preprod": "compact deploy --network preprod",
+    "deploy:preview": "compact deploy --network preview",
+    "proof-server": "docker run -p 8080:8080 bricktowers/proof-server:6.1.0-alpha.6"
+  },
+  "devDependencies": {
+  }
+}
